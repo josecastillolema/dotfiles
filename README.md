@@ -209,7 +209,7 @@ If you have managed to get working any of the following please let me know:
        - Problem 1: Only works the first wheel turn, then need to relase and press again *$mod*
        - Problem 2: Different apps use different combinations, i.e.: just *ScrollWheel* or *Shift+ScrollWheel*
    - Persistent workspaces [swaywm/sway#7631](https://github.com/swaywm/sway/pull/7631)
-   - Share a specific window on Google Meet [swaywm/sway#3282](https://github.com/swaywm/sway/issues/3282)
+   - <s>Share a specific window on Google Meet [swaywm/sway#3282](https://github.com/swaywm/sway/issues/3282)</s>
    - <s>XWayland windows gets tiled uppong being reopened from system tray [swaywm/sway#6905](https://github.com/swaywm/sway/issues/6905)</s>
  - Toolbx
    - <s>Is there a way to preserve toolbox PWD upon exit? [containers/toolbox#1604](https://github.com/containers/toolbox/issues/1604)</s>
