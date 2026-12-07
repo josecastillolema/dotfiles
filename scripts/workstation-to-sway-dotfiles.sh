@@ -56,6 +56,9 @@ bash apply/uv.sh
 step "Installing Node packages"
 bash apply/node.sh
 
+step "Installing Go tools"
+bash apply/go.sh
+
 step "Reloading Sway"
 swaymsg reload 2>/dev/null || true
 
