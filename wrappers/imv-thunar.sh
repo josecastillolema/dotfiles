@@ -1,11 +1,38 @@
 #!/bin/bash
 
+imv_sized() {
+    local file="$1"
+    shift
+    local dims w h max_w max_h scale_w scale_h scale
+    dims=$(identify -format '%w %h' "$file[0]" 2>/dev/null) || { exec imv "$@"; }
+    w=${dims% *}
+    h=${dims#* }
+    read -r max_w max_h < <(swaymsg -t get_outputs -r 2>/dev/null \
+        | jq -r '[.[] | select(.focused)] | if length > 0 then .[0] else .[-1] end | "\(.rect.width) \(.rect.height)"')
+    max_w=${max_w:-1920}
+    max_h=${max_h:-1080}
+    max_w=$((max_w * 90 / 100))
+    max_h=$((max_h * 90 / 100))
+    if [ "$w" -gt "$max_w" ] || [ "$h" -gt "$max_h" ]; then
+        scale_w=$((max_w * 1000 / w))
+        scale_h=$((max_h * 1000 / h))
+        if [ "$scale_w" -lt "$scale_h" ]; then
+            scale=$scale_w
+        else
+            scale=$scale_h
+        fi
+        w=$((w * scale / 1000))
+        h=$((h * scale / 1000))
+    fi
+    exec imv -W "$w" -H "$h" "$@"
+}
+
 if [ $# -eq 0 ]; then
     exec imv
 fi
 
 if [ $# -ge 2 ]; then
-    exec imv "$@"
+    imv_sized "$1" "$@"
 fi
 
 target="$(realpath "$1")"
@@ -72,4 +99,4 @@ case "$sort_column" in
         ;;
 esac
 
-exec imv -n "$target" "${files[@]}"
+imv_sized "$target" -n "$target" "${files[@]}"
