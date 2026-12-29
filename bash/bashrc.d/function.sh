@@ -1,5 +1,11 @@
 tbpass() {
-  toolbox run pass "$@" | sed -r $'s/\x1B\\][0-9;]*[^\x07\x1B]*(\x07|\x1B\\\\)//g;s/\x1B\\[[0-9;]*[A-Za-z]//g'
+  local _run
+  if command -v toolbox >/dev/null 2>&1; then
+    _run='toolbox run'
+  elif command -v distrobox >/dev/null 2>&1; then
+    _run='distrobox enter --'
+  fi
+  $_run pass "$@" | sed -r $'s/\x1B\\][0-9;]*[^\x07\x1B]*(\x07|\x1B\\\\)//g;s/\x1B\\[[0-9;]*[A-Za-z]//g'
 }
 
 #jira() {
@@ -14,6 +20,10 @@ tbpass() {
 
 codex-enmaas() {
   ENMAAS_KEY="$(tbpass show work/rh/enmaas/jose)" codex --profile enmaas "$@"
+}
+
+claude-enmaas() {
+  ANTHROPIC_API_KEY="$(tbpass show work/rh/enmaas/jose)" claude "$@"
 }
 
 [ -z "$PS1" ] && return # everything after this line only applies to interactive sessions
@@ -74,5 +84,30 @@ toolbox() {
   if [[ "$1" == "enter" ]] && [ -f ~/.toolbox-last-pwd ]; then
     builtin cd "$(cat ~/.toolbox-last-pwd)"
     /usr/bin/rm -f ~/.toolbox-last-pwd
+  fi
+}
+
+distrobox() {
+  if [[ "$1" == "enter" ]]; then
+    local _host_spawns_before
+    _host_spawns_before=$(pgrep host-spawn 2>/dev/null || true)
+    exec 3>&2 2>/dev/null
+    /usr/bin/distrobox "$@" &
+    local _dbx_pid=$!
+    ( # Wait for the distrobox session to end, then kill orphaned host-spawn
+      while kill -0 $_dbx_pid 2>/dev/null; do sleep 2; done
+      local _new_pids
+      if [[ -n "$_host_spawns_before" ]]; then
+        _new_pids=$(pgrep host-spawn 2>/dev/null | command grep -vxF "$_host_spawns_before")
+      else
+        _new_pids=$(pgrep host-spawn 2>/dev/null)
+      fi
+      [[ -n "$_new_pids" ]] && kill $_new_pids 2>/dev/null
+    ) </dev/null >/dev/null 2>&1 &
+    disown $!
+    exec 2>&3 3>&-
+    fg %% >/dev/null 2>&1
+  else
+    /usr/bin/distrobox "$@"
   fi
 }

@@ -1,6 +1,9 @@
 export ANTHROPIC_MODEL='claude-opus-4-6'
 #export ANTHROPIC_MODEL='claude-sonnet-5@default'
-export ANTHROPIC_VERTEX_PROJECT_ID=itpc-gcp-eco-eng-claude
-export CLAUDE_CODE_USE_VERTEX=1
-export CLOUD_ML_REGION=global
 export DISABLE_AUTOUPDATER=1
+
+# EnMaaS
+export ANTHROPIC_BASE_URL="https://api.enmaas.devshift.net"
+export ANTHROPIC_API_KEY="$ENMAAS_API_KEY"
+export CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1

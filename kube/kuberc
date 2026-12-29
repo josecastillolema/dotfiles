@@ -1,0 +1,68 @@
+apiVersion: kubectl.config.k8s.io/v1
+kind: Preference
+
+defaults:
+  - command: get
+    options:
+      - name: output
+        default: wide
+
+  - command: apply
+    options:
+      - name: server-side
+        default: "true"
+
+  - command: delete
+    options:
+      - name: interactive
+        default: "true"
+
+  - command: get pods
+    options:
+      - name: show-labels
+        default: "true"
+
+aliases:
+  - name: lp
+    command: get
+    prependArgs:
+      - pods
+
+  - name: ln
+    command: get
+    prependArgs:
+      - nodes
+
+  - name: ld
+    command: get
+    prependArgs:
+      - deployments
+
+  - name: ls
+    command: get
+    prependArgs:
+      - services
+
+  - name: preview
+    command: apply
+    options:
+      - name: dry-run
+        default: server
+      - name: output
+        default: yaml
+
+  - name: lf
+    command: logs
+    options:
+      - name: tail
+        default: "50"
+      - name: follow
+        default: "true"
+
+  - name: ev
+    command: get
+    prependArgs:
+      - events
+    options:
+      - name: sort-by
+        default: .lastTimestamp
