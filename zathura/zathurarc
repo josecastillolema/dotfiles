@@ -1,4 +1,5 @@
-set adjust-open "best-fit"
+set adjust-open "width"
+set database "null"
 set guioptions "vh"
 set open-link-confirm false
 map <Space> quit
