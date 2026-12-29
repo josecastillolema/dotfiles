@@ -16,10 +16,16 @@ if [ "$STATE" = "activated" ]; then
   exit $?
 fi
 
-echo "VPN is down → connecting"
+echo "VPN is down - connecting"
 
-PASS=$(toolbox run pass show work/rh/vpn | clean | head -n1)
-TOTP=$(toolbox run bash -lc \
+if command -v toolbox >/dev/null 2>&1; then
+  _box='toolbox run'
+elif command -v distrobox >/dev/null 2>&1; then
+  _box='distrobox enter --'
+fi
+
+PASS=$($_box pass show work/rh/vpn | clean | head -n1)
+TOTP=$($_box bash -lc \
   "oathtool --totp --base32 \$(pass show work/rh/oauthtool)" | clean)
 
 printf "%s%s" "$PASS" "$TOTP" |

@@ -1,0 +1,23 @@
+model = "gpt-6-luna"
+check_for_update_on_startup = false
+approval_policy = "on-request"
+sandbox_mode = "read-only"
+
+[model_providers.enmaas]
+name = "EnMaaS"
+base_url = "https://api.enmaas.devshift.net/v1"
+env_key = "ENMAAS_KEY"
+wire_api = "responses"
+
+[mcp_servers.google-workspace]
+command = "gws-mcp-server"
+args = ["--services", "docs,sheets,calendar,drive"]
+enabled_tools = ["calendar_events_get", "calendar_events_list", "docs_get", "drive_files_download", "drive_files_export", "drive_files_get", "drive_files_list", "sheets_get", "sheets_values_get"]
+default_tools_approval_mode = "auto"
+
+[tui]
+status_line = ["model-with-reasoning", "current-dir", "git-branch", "context-used"]
+screen_reader_detection_done = true
+
+[tui.model_availability_nux]
+"gpt-6.1-sol" = 4
