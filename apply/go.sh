@@ -1,3 +1,5 @@
+export GOPATH=$HOME/.local/bin/go
+
 tools=(
     github.com/go-delve/delve/cmd/dlv
     github.com/golangci/golangci-lint/cmd/golangci-lint

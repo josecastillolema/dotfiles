@@ -4,8 +4,13 @@
 #Validate with: "timedatectl"
 sudo timedatectl set-timezone Europe/Madrid
 sudo timedatectl set-ntp true
-localectl set-keymap es                # check with localectl status
-systemctl enable --now --user podman.socket
+if [ -f /etc/debian_version ]; then
+  localectl set-x11-keymap es          # check with localectl status
+  systemctl enable --now docker.socket 2>/dev/null || true
+else
+  localectl set-keymap es              # check with localectl status
+  systemctl enable --now --user podman.socket
+fi
 
 # local installs
 # .local/bin: act, clusterctl, crc, kube-burner, kubectl, oc, rg, starship, uv, virtctl
@@ -24,11 +29,13 @@ curl -sL "https://go.dev/dl/${GO_VERSION}.linux-amd64.tar.gz" | tar -xzf - -C ~/
 mv ~/.local/bin/go/go ~/.local/bin/go/${GO_VERSION}
 ln -sfn ~/.local/bin/go/${GO_VERSION} ~/.local/bin/go/latest
 # /go/bin: kind
+export GOPATH=$HOME/.local/bin/go
 ~/.local/bin/go/latest/bin/go install sigs.k8s.io/kind@latest
 # starship
 curl -sS https://starship.rs/install.sh | sh -s -- --yes --bin-dir ~/.local/bin
 # uv
 curl -LsSf https://astral.sh/uv/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
 uv python install 3.14
 ln -sf ~/.local/bin/python3.14 ~/.local/bin/python
 # node/npm/npx
@@ -36,7 +43,12 @@ curl -fsSL "https://nodejs.org/dist/latest/$(curl -fsSL https://nodejs.org/dist/
 # claude code
 curl -fsSL https://claude.ai/install.sh | bash
 # pidwait-kill (workaround for containers/podman#1400, containers/toolbox#1204)
-toolbox run gcc -O2 -o ~/.local/bin/pidwait-kill "$(cd "$(dirname "$0")" && pwd)/../wrappers/pidwait-kill.c"
+PIDWAIT_SRC="$(cd "$(dirname "$0")" && pwd)/../wrappers/pidwait-kill.c"
+if command -v toolbox >/dev/null 2>&1; then
+  toolbox run gcc -O2 -o ~/.local/bin/pidwait-kill "$PIDWAIT_SRC"
+elif command -v distrobox >/dev/null 2>&1; then
+  distrobox enter -- gcc -O2 -o ~/.local/bin/pidwait-kill "$PIDWAIT_SRC"
+fi
 
 # WORKAROUND: foot/fcft does not support COLRv1 emoji. Install the old CBDT version.
 # Remove once https://codeberg.org/dnkl/fcft/src/branch/colrv1 is merged.
@@ -59,7 +71,11 @@ dconf load / < "$SCRIPT_DIR/../dconf/settings.ini"
 # find mimetype with file -i or xdg-mime query filetype
 #xdg-settings set default-web-browser com.google.Chrome.desktop
 #xdg-settings set default-web-browser firefox.desktop
-xdg-settings set default-web-browser org.mozilla.firefox.desktop
+if [ -f /etc/debian_version ]; then
+  xdg-settings set default-web-browser firefox_firefox.desktop
+else
+  xdg-settings set default-web-browser org.mozilla.firefox.desktop
+fi
 xdg-mime default imv-thunar.desktop image/png
 #xdg-mime default org.pwmt.zathura.desktop application/pdf
 
