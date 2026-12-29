@@ -2,7 +2,7 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
 # Based on $all with $directory replaced by ${custom.dir} for worktree-aware paths
-format = '$username$hostname$localip$shlvl$singularity$kubernetes$nats${custom.dir}$vcsh$fossil_branch$fossil_metrics$git_branch$git_commit$git_state$git_metrics$git_status${custom.worktree}$hg_branch$hg_state$pijul_channel$docker_context$package$bun$c$cmake$cobol$cpp$daml$dart$deno$dotnet$elixir$elm$erlang$fennel$fortran$gleam$golang$gradle$haskell$haxe$helm$java$julia$kotlin$lua$mojo$nim$nodejs$ocaml$odin$opa$perl$php$pulumi$purescript$python$quarto$raku$rlang$red$ruby$rust$scala$solidity$swift$terraform$typst$vlang$vagrant$xmake$zig$buf$guix_shell$nix_shell$conda$pixi$meson$spack$memory_usage$aws$gcloud$openstack$azure$direnv$env_var$mise$crystal$custom$sudo$cmd_duration$line_break$jobs$battery$time$status$container$netns$os$shell$character'
+format = '$username$hostname$localip$shlvl$singularity$kubernetes$nats${custom.dir}$vcsh$fossil_branch$fossil_metrics$git_branch$git_commit$git_state$git_metrics$git_status${custom.worktree}$hg_branch$hg_state$pijul_channel$docker_context$package$bun$c$cmake$cobol$cpp$daml$dart$deno$dotnet$elixir$elm$erlang$fennel$fortran$gleam$golang$gradle$haskell$haxe$helm$java$julia$kotlin$lua$mojo$nim$nodejs$ocaml$odin$opa$perl$php$pulumi$purescript$python$quarto$raku$rlang$red$ruby$rust$scala$solidity$swift$terraform$typst$vlang$vagrant$xmake$zig$buf$guix_shell$nix_shell$conda$pixi$meson$spack$memory_usage$aws$gcloud$openstack$azure$direnv$env_var$mise$crystal$custom$sudo$cmd_duration$line_break$jobs$battery$time$status${custom.container}$netns$os$shell$character'
 add_newline = false
 
 [directory]
@@ -26,9 +26,14 @@ error_symbol = '[>](bold red)'
 #error_symbol = '[➜](bold red)'
 
 [container]
-#format = '[$symbol \[$name\]]($style) '
-format = '[$symbol \[$name\]](blue) '
-#format = '[$symbol]($style) '
+disabled = true
+
+[custom.container]
+when = '[ -f /run/.toolboxenv ] || [ -f /run/.containerenv ]'
+command = 'if [ -f /run/.containerenv ] && [ -s /run/.containerenv ]; then . /run/.containerenv; echo "$name"; elif [ -n "${CONTAINER_ID:-}" ]; then echo "$CONTAINER_ID"; else echo "container"; fi'
+symbol = '⬢'
+style = 'blue'
+format = '[$symbol \[$output\]]($style) '
 
 #[directory]
 #use_logical_path = false

@@ -1,6 +1,6 @@
 # dotfiles
 
-My Linux desktop setup on [Fedora Sway Atomic](https://fedoraproject.org/atomic-desktops/sway/), previously known as Sericea.
+My Linux desktop setup on [Fedora Sway Atomic](https://fedoraproject.org/atomic-desktops/sway/) and [Ubuntu](https://ubuntu.com/) with Sway.
 
 ![](https://raw.githubusercontent.com/josecastillolema/dotfiles/master/img/screenshot.png)
 
@@ -14,7 +14,7 @@ My Linux desktop setup on [Fedora Sway Atomic](https://fedoraproject.org/atomic-
 
    All flatpak applications installed in user mode.
 
- - Notification daemon: `SwayNotificationCenter` via rpm-ostree
+ - Notification daemon: `SwayNotificationCenter` via rpm-ostree / apt
 
   - Terminal:
 
@@ -52,7 +52,7 @@ My Linux desktop setup on [Fedora Sway Atomic](https://fedoraproject.org/atomic-
        Setup described [here](helix/README.md). Missing at least CodeLens and REPL support.
 
  - Browser
-     - Primary: **Firefox** via [Flatpak](https://flathub.org/apps/org.mozilla.firefox)
+     - Primary: **Firefox** via [Flatpak](https://flathub.org/apps/org.mozilla.firefox) (Fedora) / [Snap](https://snapcraft.io/firefox) (Ubuntu)
      - Secondary: **Chrome** via [Flatpak](https://flathub.org/apps/com.google.Chrome)
 
        With flags `--ozone-platform-hint=wayland` and `--enable-pixel-canvas-recording=enabled`.
@@ -65,7 +65,7 @@ My Linux desktop setup on [Fedora Sway Atomic](https://fedoraproject.org/atomic-
 
    Was using **Ferdium** via [Flatpak](https://flathub.org/apps/org.ferdium.Ferdium).
 
- - File manager: **Thunar** (via baseOS) with the **Papirus icon theme** (via rpm-ostree)
+ - File manager: **Thunar** (via baseOS / apt) with the **Papirus icon theme** (via rpm-ostree / apt)
 
    Would prefer Nautilus if it were available via Flatpak [GNOME/nautilus#946](https://gitlab.gnome.org/GNOME/nautilus/-/issues/946) (with NautilusPreviewer (GNOME Sushi) via Flatpak (org.gnome.NautilusPreviewer) as well). Would consider PCMan FM but miss the preview feature.
 
@@ -93,23 +93,24 @@ My Linux desktop setup on [Fedora Sway Atomic](https://fedoraproject.org/atomic-
  - Office suite: **LibreOffice** via [Flatpak](https://flathub.org/apps/org.libreoffice.LibreOffice)
 
  - Display setup
-     - `wdisplays` via toolbx
-     - `wl-mirror` via toolbx
+     - `wdisplays` via toolbx / distrobox
+     - `wl-mirror` via toolbx / distrobox
 
- - Screen recording: `wf-recorder` via toolbx. May consider `wl-screenrec` (with GPU support) in the future.
+ - Screen recording: `wf-recorder` via toolbx / distrobox. May consider `wl-screenrec` (with GPU support) in the future.
 
 ## Tools
 
  - Shell: `bash` via baseOS
  - Prompt: `starship` via local install
  - Text editor: `neovim` via [Flatpak](https://flathub.org/es/apps/io.neovim.nvim)
- - Application management: `rpm-ostree` and `flatpak` via baseOS
+ - Application management: `rpm-ostree` and `flatpak` (Fedora) / `apt`, `snap` and `flatpak` (Ubuntu)
  - Terminal multiplexer: `tmux` in remote systems
  - Configuration management: `ansible` via [toolbx](https://github.com/josecastillolema/toolbox-images/blob/main/fedora-toolbox-38/Containerfile#L16)
- - Containers: `podman` and `toolbox` via base OS
-   - [Toolbx images](https://github.com/josecastillolema/toolbox-images)
- - Keyboard input: `wtype` via rpm-ostree
- - Power management: `tlp` via rpm-ostree.
+ - Containers: `podman` and `toolbox` (Fedora) / `docker` and `distrobox` (Ubuntu) via base OS
+   - [Toolbx images](https://github.com/josecastillolema/toolbox-images) / [Distrobox images](box-images/distrobox/)
+ - Keyboard input: `wtype` via rpm-ostree / apt
+ - Password management: `pass` via toolbx / distrobox with `sudo -A` integration (see [`apply/sudo.sh`](apply/sudo.sh))
+ - Power management: `tlp` via rpm-ostree / apt.
  Tried out `tuned-ppd` but it needs an external controller (i.e.: gnome-settings-daemon), see [redhat-performance/tuned#708](https://github.com/redhat-performance/tuned/issues/708), or manually creating a [user systemd controller service](https://github.com/josecastillolema/dotfiles/tree/main/systemd).
  - Virtualization: [`kcli`](https://kcli.readthedocs.io/en/latest/) via [toolbx](https://github.com/josecastillolema/toolbox-images/blob/main/fedora-toolbox-38/Containerfile#L19-L21)
    - [Kcli plans](https://github.com/josecastillolema/kcli-plans)
@@ -145,7 +146,8 @@ My Linux desktop setup on [Fedora Sway Atomic](https://fedoraproject.org/atomic-
  - Add kernel boot parameters:
 
     ```
-    rpm-ostree kargs --editor
+    rpm-ostree kargs --editor          # Fedora Atomic
+    sudo nano /etc/default/grub        # Ubuntu (then sudo update-grub)
     ```
 
 ## Issues
@@ -236,6 +238,19 @@ If you have managed to get working any of the following please let me know:
    - Wezterm sometimes including ending ")" with url [wezterm/wezterm#7454](https://github.com/wezterm/wezterm/issues/7454)
  - Zathura
    - <s>Publish on Flathub? [pwmt/zathura#655](https://github.com/pwmt/zathura/issues/655)</s>
+
+## Setup
+
+| Target | Setup guide |
+| ------ | ----------- |
+| Fedora Sway (from Workstation) | [`scripts/fedora-sway/`](scripts/fedora-sway/README.md) |
+| Ubuntu with Sway | [`scripts/ubuntu/`](scripts/ubuntu/README.md) |
+
+## Dell Pro Max 16 Premium
+
+ - **GPU**: NVIDIA RTX PRO 3000 Blackwell 12GB GDDR7 (compute only; Intel iGPU drives the display)
+
+   The Intel integrated GPU drives Sway/Wayland (no NVIDIA-specific wlroots workarounds needed). The NVIDIA dGPU is reserved for compute workloads (CUDA, kind + GPU Operator testing) via the NVIDIA Container Toolkit.
 
 ## Lenovo ThinkPad P1 Gen 4i
 

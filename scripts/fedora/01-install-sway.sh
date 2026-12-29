@@ -3,7 +3,7 @@
 # Converts a Fedora Workstation (GNOME) into a Sway desktop,
 # mirroring the Fedora Sway Atomic (Sericea) package set.
 #
-# Usage: sudo bash workstation-to-sway.sh
+# Usage: sudo bash scripts/fedora-sway/01-install-sway.sh
 #
 # Designed to be idempotent: safe to re-run if interrupted.
 

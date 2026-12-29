@@ -1,9 +1,9 @@
 #!/bin/bash
 #
 # Post-reboot dotfiles deployment for Fedora Workstation with Sway.
-# Run from the dotfiles repo root after workstation-to-sway.sh + reboot.
+# Run from the dotfiles repo root after 01-install-sway.sh + reboot.
 #
-# Usage: bash scripts/workstation-to-sway-dotfiles.sh
+# Usage: bash scripts/fedora-sway/02-deploy-dotfiles.sh
 #
 # Designed to be idempotent: safe to re-run.
 
@@ -14,7 +14,8 @@ RESET='\033[0m'
 
 step() { printf "\n${BOLD}==> %s${RESET}\n" "$1"; }
 
-REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$REPO_ROOT"
 
 step "Installing Flatpak apps"
 bash apply/flatpak.sh
@@ -58,6 +59,12 @@ bash apply/node.sh
 
 step "Installing Go tools"
 bash apply/go.sh
+
+step "Setting up sudo with askpass (GPG + pass)"
+bash apply/sudo.sh
+
+step "Setting wallpaper"
+echo 'output * bg /usr/share/backgrounds/fedora-workstation/glasscurtains_dark.webp fill' > ~/.config/sway-local.conf
 
 step "Reloading Sway"
 swaymsg reload 2>/dev/null || true
