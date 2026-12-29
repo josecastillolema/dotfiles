@@ -27,7 +27,7 @@ link $(pwd)/../code/settings.json "$CODE_CONFIG/settings.json"
 link $(pwd)/../containers ~/.config/containers
 link $(pwd)/../codex/config.toml ~/.codex/config.toml
 link $(pwd)/../crc.json ~/.crc/crc.json
-[ "${DISTROBOX_CONFIG:-}" = "true" ] && link $(pwd)/../distrobox/distroboxrc ~/.distroboxrc
+[ "${DISTROBOX_CONFIG:-}" = "true" ] && link $(pwd)/../distroboxrc ~/.distroboxrc
 link $(pwd)/../desktop ~/.local/share/applications
 link $(pwd)/../dunst ~/.config/dunst
 link $(pwd)/../environment.d ~/.config/environment.d
